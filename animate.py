@@ -12,6 +12,7 @@ animation_choice = st.selectbox(
         "Rotating 3D Helix",
         "Moving Sine Wave",
         "Bouncing Ball",
+        "Pulsating Heart",  # New Option
     ],
 )
 
@@ -237,12 +238,90 @@ def bouncing_ball():
     )
     return fig
 
+def pulsating_heart():
+    # Parameter t for the heart shape
+    t = np.linspace(0, 2 * np.pi, 100)
+    
+    # Standard heart curve equations
+    x_base = 16 * np.sin(t)**3
+    y_base = 13 * np.cos(t) - 5 * np.cos(2*t) - 2 * np.cos(3*t) - np.cos(4*t)
+
+    frames = []
+    for i in range(num_frames):
+        # Scale factor follows a sine wave to create a "beat" effect
+        scale = 1 + 0.2 * np.sin(2 * np.pi * i / num_frames)
+        
+        frames.append(
+            go.Frame(
+                data=[
+                    go.Scatter(
+                        x=x_base * scale,
+                        y=y_base * scale,
+                        mode="lines",
+                        fill="toself",
+                        fillcolor="red",
+                        line=dict(color="darkred", width=2)
+                    )
+                ],
+                name=str(i),
+            )
+        )
+
+    fig = go.Figure(
+        data=[
+            go.Scatter(
+                x=x_base,
+                y=y_base,
+                mode="lines",
+                fill="toself",
+                fillcolor="red",
+                line=dict(color="darkred", width=2)
+            )
+        ],
+        frames=frames,
+    )
+
+    fig.update_layout(
+        title="Pulsating Heart",
+        # xaxis stays the same
+        xaxis=dict(range=[-20, 20], showgrid=False, zeroline=False, visible=False),
+        # yaxis forces a 1:1 aspect ratio with xaxis
+        yaxis=dict(
+            range=[-20, 20], 
+            showgrid=False, 
+            zeroline=False, 
+            visible=False,
+            scaleanchor="x",  # This links the y-axis scale to the x-axis
+            scaleratio=1      # This ensures 1 unit of X = 1 unit of Y
+        ),
+        updatemenus=[
+            {
+                "type": "buttons",
+                "buttons": [
+                    {
+                        "label": "Play",
+                        "method": "animate",
+                        "args": [None, {"frame": {"duration": 30, "redraw": True}}],
+                    },
+                    {
+                        "label": "Pause",
+                        "method": "animate",
+                        "args": [[None], {"frame": {"duration": 0, "redraw": False}}],
+                    },
+                ],
+            }
+        ],
+    )
+    return fig
+
 
 if animation_choice == "Rotating 3D Helix":
     fig = rotating_3d_helix()
 elif animation_choice == "Moving Sine Wave":
     fig = moving_sine_wave()
-else:
+elif animation_choice == "Bouncing Ball":
     fig = bouncing_ball()
+else:
+    fig = pulsating_heart()
 
 st.plotly_chart(fig, use_container_width=True)
